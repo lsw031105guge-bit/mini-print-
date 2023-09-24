@@ -3,7 +3,7 @@
 static const int spiClk = 1000000; // 1 MHz
 
 SPIClass hspi  = SPIClass(HSPI);
-SPISettings printerSPISettings = SPISettings(1000000, SPI_MSBFIRST, SPI_MODE0);
+SPISettings printerSPISettings = SPISettings(spiClk, SPI_MSBFIRST, SPI_MODE0);
 
 void spiCommand(uint8_t *data_buffer, uint8_t data_len)
 {
@@ -17,7 +17,7 @@ void init_spi()
 {
     // hspi = SPIClass(HSPI);
     // alternatively route through GPIO pins
-    hspi.begin(PIN_SCK, -1, PIN_SDA, -1); // SCLK, MISO, MOSI, SS
-    hspi.setFrequency(2000000);
+    hspi.begin(PIN_SCK, 16, PIN_SDA, -1); // SCLK, MISO, MOSI, SS
+    hspi.setFrequency(spiClk);
 }
 
