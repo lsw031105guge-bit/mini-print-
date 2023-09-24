@@ -22,6 +22,11 @@ void init_ble();
 void clean_blepack_count();
 
 /**
+ * 获取接收行数
+*/
+uint32_t get_blepack_count();
+
+/**
  * @brief Get the ble connect object
  * 
  * @return true 

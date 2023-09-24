@@ -165,6 +165,7 @@ bool move_and_start_std(bool need_stop, uint8_t stbnum)
 {
     if (need_stop == true)
     {
+        Serial.print("打印停止\n");
         motor_stop();
         stop_printing();
         return true;
@@ -206,6 +207,7 @@ bool printing_error_check(bool need_report)
 {
     if (get_printer_timeout_status())
     {
+        Serial.print("打印超时\n");
         return true;
     }
     if (get_device_state()->paper_state == PAPER_STATUS_LACK)
@@ -218,6 +220,7 @@ bool printing_error_check(bool need_report)
         // 停止打印
         Serial.print("缺纸\n");
         run_beep(BEEP_WARN);
+        run_led(LED_WARN);
         return true;
     }
     if (get_device_state()->temperature > 65)
@@ -230,6 +233,7 @@ bool printing_error_check(bool need_report)
         // 停止打印
         Serial.print("温度异常\n");
         run_beep(BEEP_WARN);
+        run_led(LED_WARN);
         return true;
     }
     return false;
@@ -260,8 +264,6 @@ void start_printing(uint8_t *data, uint32_t len)
             need_stop = true;
         if (move_and_start_std(need_stop, ALL_STB_NUM))
             break;
-        if (get_printer_timeout_status())
-            break;
         if(printing_error_check(false))
             break;
     }
@@ -288,6 +290,7 @@ void start_printing_by_queuebuf()
             pdata = read_to_printer();
             if (pdata != NULL)
             {
+                printer_count ++;
                 send_one_line_data(pdata);
                 if (move_and_start_std(false, ALL_STB_NUM))
                     break;
@@ -303,10 +306,10 @@ void start_printing_by_queuebuf()
         if(printing_error_check(true))
             break;
     }
-    motor_run_step(40);
+    motor_run_step(140);
     motor_stop();
+    Serial.printf("打印完成 接收总行数:%d 打印总行数:%d\n",get_blepack_count(),printer_count);
     clean_blepack_count();
-    Serial.printf("打印完成\n");
 }
 
 /**

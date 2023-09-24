@@ -1,7 +1,6 @@
 #include "em_hal.h"
 #include "em_adc.h"
 
-
 int freq = 2000;    //设置频率2000kHz
 int channel = 0;    //通道号，取值0 ~ 15
 int resolution = 8; //分辨率，取值0~20，占空比duty最大取值为2^resolution-1
@@ -13,7 +12,7 @@ bool need_report = false;
 
 void read_battery()
 {
-    get_device_state()->battery = map(get_adc_volts(),1850,2034,0,100);
+    get_device_state()->battery = map(get_adc_volts()*2,3300,4200,0,100);
     if(get_device_state()->battery > 100)
         get_device_state()->battery = 100;
     Serial.printf("battery = %d\n",get_device_state()->battery);
@@ -31,6 +30,7 @@ void read_temperature()
 }
 
 void run_beep(beep_type_e type){
+#ifdef BEEP_MODE
     switch (type)
     {
     case BEEP_CONNECT:
@@ -55,6 +55,38 @@ void run_beep(beep_type_e type){
         ledcWriteNote(channel,NOTE_D,5);
         delay(100);
         ledcWrite(channel, 0);
+        break;
+    default:
+        break;
+    }
+#endif
+}
+
+void run_led(led_type_e type){
+    switch (type)
+    {
+    case LED_CONNECT:
+        digitalWrite(PIN_LED, 0);
+        delay(100);
+        digitalWrite(PIN_LED, 1);
+        break;
+    case LED_WARN:
+        digitalWrite(PIN_LED, 0);
+        delay(100);
+        digitalWrite(PIN_LED, 1);
+        delay(100);
+        digitalWrite(PIN_LED, 0);
+        delay(100);
+        digitalWrite(PIN_LED, 1);
+        delay(100);
+        digitalWrite(PIN_LED, 0);
+        delay(100);
+        digitalWrite(PIN_LED, 1);
+        break;
+    case LED_PRINTER_START:
+        digitalWrite(PIN_LED, 0);
+        delay(100);
+        digitalWrite(PIN_LED, 1);
         break;
     default:
         break;
@@ -103,11 +135,14 @@ void init_hal()
     pinMode(PIN_PAPER, INPUT);
     attachInterrupt(PIN_PAPER, paper_isr, RISING);
 
+#ifdef BEEP_MODE
     //蜂鸣器初始化  
     //设置通道频率和分辨率
     ledcSetup(channel, freq, resolution);
     //将通道0与引脚15连接
     ledcAttachPin(PIN_BEEP, channel);   
-    //设置通道占空比 125/2^8 50%
-    // ledcWrite(channel, 125);
+#endif
+
+    pinMode(PIN_LED, OUTPUT);
+    digitalWrite(PIN_LED, 1);
 }

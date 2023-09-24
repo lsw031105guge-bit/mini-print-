@@ -41,7 +41,6 @@ Ticker timer_motor;
 
 void timer_motor_callbackfun()
 {
-    // Serial.println("timer_motor is running...");
     digitalWrite(PIN_MOTOR_AP, motor_table[motor_pos][0]);
     digitalWrite(PIN_MOTOR_AM, motor_table[motor_pos][1]);
     digitalWrite(PIN_MOTOR_BP, motor_table[motor_pos][2]);
@@ -55,8 +54,10 @@ void timer_motor_callbackfun()
 
 void motor_start()
 {
-    if (timer_motor.active() == false)
+    if (timer_motor.active() == false){
+        digitalWrite(PIN_VHEN, HIGH);
         timer_motor.attach_ms(2, timer_motor_callbackfun);
+    }
 }
 
 void motor_stop()
@@ -65,6 +66,7 @@ void motor_stop()
     digitalWrite(PIN_MOTOR_AM, 0);
     digitalWrite(PIN_MOTOR_BP, 0);
     digitalWrite(PIN_MOTOR_BM, 0);
+    digitalWrite(PIN_VHEN, LOW);
     if (timer_motor.active())
         timer_motor.detach();
 }

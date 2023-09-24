@@ -9,6 +9,10 @@ void clean_blepack_count(){
     packcount = 0;
 }
 
+uint32_t get_blepack_count(){
+    return packcount;
+}
+
 bool get_ble_connect(){
     return bleConnected;
 }
@@ -35,6 +39,7 @@ class bleServerCallbacks : public BLEServerCallbacks
         packcount = 0;
         Serial.println("现在有设备接入~");
         run_beep(BEEP_CONNECT);
+        run_led(LED_CONNECT);
     }
 
     void onDisconnect(BLEServer *pServer)
@@ -69,15 +74,19 @@ class bleCharacteristicCallbacks : public BLECharacteristicCallbacks
                 }
                 return;
             }
+            if(pdata[0] == 0xA6 && pdata[1] == 0xA6 && pdata[2] == 0xA6 && pdata[3] == 0xA6){
+                set_read_ble_finish(true);
+                Serial.printf("接收打印数据完成,总行数=%d\n",packcount);
+            }
         }
         packcount++;
         write_to_printbuffer(pdata,length);
-        Serial.printf("触发写入事件 length=%d count=%d\n", length, packcount);
-        // for (int index = 0; index < length; index++)
-        // {
-        //     Serial.printf(" %x", pdata[index]);
-        // }
-        // Serial.printf("\n");
+        Serial.printf("触发写入事件 length=%d count=%d ", length, packcount);
+        for (int index = 0; index < length; index++)
+        {
+            Serial.printf(" %x", pdata[index]);
+        }
+        Serial.printf("\n");
     }
 };
 
@@ -94,7 +103,8 @@ void init_ble()
         CHARACTERISTIC_UUID,
         BLECharacteristic::PROPERTY_READ |
             BLECharacteristic::PROPERTY_NOTIFY |
-            BLECharacteristic::PROPERTY_WRITE);
+            BLECharacteristic::PROPERTY_WRITE |
+            BLECharacteristic::PROPERTY_WRITE_NR);
     // 如果客户端连上设备后没有任何写入的情况下第一次读取到的数据应该是这里设置的值
     pCharacteristic->setCallbacks(new bleCharacteristicCallbacks());
     pCharacteristic->addDescriptor(new BLE2902()); // 添加描述 

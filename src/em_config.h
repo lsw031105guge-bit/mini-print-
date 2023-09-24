@@ -11,26 +11,25 @@
 
 #define BLE_NAME "Mini-Printer"
 
+//接收完成所有数据才开始打印
+#define START_PRINTER_WHEN_FINISH_RAED 1
+
 //按键引脚
 //34 35 36 39仅可以作为输入INPUT,不支持INPUT_PULLUP
 #define PIN_KEY 5
 //缺纸检测引脚
-#define PIN_PAPER 39
+#define PIN_PAPER 35
 //电量相关引脚
 #define PIN_BATTERY_ADC 34
-#define PIN_ADC_EN 13
+#define PIN_ADC_EN 4
 //set the resolution to 12 bits (0-4096)
 #define BATTERY_ADC_BIT 12
 //热敏电阻
 #define PIN_TEMPERATRUE 36
 //蜂鸣器
 #define PIN_BEEP 18
+#define PIN_LED 18
 
-//V2 电机引脚
-// #define PIN_MOTOR_AP 19
-// #define PIN_MOTOR_AM 21
-// #define PIN_MOTOR_BP 22
-// #define PIN_MOTOR_BM 23
 //V3 电机引脚
 #define PIN_MOTOR_AP 23
 #define PIN_MOTOR_AM 22
@@ -40,23 +39,15 @@
 //打印头数据引脚
 #define PIN_LAT 12
 #define PIN_SCK 15
-#define PIN_SDA 2
-
-//拆机 V2
-// #define PIN_STB1 32
-// #define PIN_STB2 33
-// #define PIN_STB3 25
-// #define PIN_STB4 26
-// #define PIN_STB5 27
-// #define PIN_STB6 14
+#define PIN_SDA 13
 
 //原厂 V3
-#define PIN_STB1 26
-#define PIN_STB2 27
-#define PIN_STB3 14
-#define PIN_STB4 32
-#define PIN_STB5 33
-#define PIN_STB6 25
+#define PIN_STB1 25  
+#define PIN_STB2 33  
+#define PIN_STB3 32  
+#define PIN_STB4 14  
+#define PIN_STB5 27  
+#define PIN_STB6 26  
 
 //拆机 V2
 // #define PIN_STB1 14
@@ -72,10 +63,10 @@
 // #define MOTOR_WATI_TIME 4   //ms
 // #define PRINT_TIME 2        //ms
 // #define PRINT_END_TIME 2  //ms
-#define PRINT_TIME 1700         //打印加热时间
+#define PRINT_TIME 1700         //打印加热时间  5700
 #define PRINT_END_TIME 200      //冷却时间
 #define MOTOR_WATI_TIME 4000    //电机一步时间
-#define LAT_TIME 1              //数据锁存时间
+#define LAT_TIME 1             //数据锁存时间
 #else
 //打印头电机参数
 #define PRINT_TIME 1700         //打印加热时间

@@ -23,14 +23,11 @@ void adc_test() {
  * @return int 
  */
 int get_adc_volts(){
-    uint32_t data = 0;
-    digitalWrite(PIN_ADC_EN, LOW);
-    vTaskDelay(100);
-    adc_test();
-    data = analogReadMilliVolts(PIN_BATTERY_ADC);
-    vTaskDelay(100);
-    digitalWrite(PIN_ADC_EN, HIGH);
-    return data;
+    // int analogValue = analogRead(PIN_BATTERY_ADC);
+    // Serial.printf("ADC analog value = %d volts = %d\n",analogValue,analogValue*2.6/4095.0);
+    int analogVolts = analogReadMilliVolts(PIN_BATTERY_ADC);
+    Serial.printf("ADC millivolts value = %d\n",analogVolts);
+    return analogVolts;
 }
 
 /**
@@ -86,7 +83,10 @@ float get_adc_temperatrue(){
   float Rt=0;
   float vol=0;
   //ADC转换为电压 vol=AD/4096*VCC
-  vol=(float)((analogRead(PIN_TEMPERATRUE))*(3.3/4096));
+  // vol=(float)((analogRead(PIN_TEMPERATRUE))*(3.3/4096));
+  // vol=(float)((analogRead(PIN_TEMPERATRUE))*(3900.0/4095.0));
+  // Serial.printf("ADC temperatrue analog value = %f %d\n",vol,analogRead(PIN_TEMPERATRUE));
+  vol = analogReadMilliVolts(PIN_TEMPERATRUE)/1000.0;
   Serial.printf("ADC temperatrue analog value = %f\n",vol);
   //电压转换为阻值 10k  vol/VCC=Rt/(R+Rt)  vol/3.3=Rt/(10000+Rt)
   Rt=(vol*10000)/(3.3-vol);

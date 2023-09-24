@@ -43,6 +43,7 @@ void Btn_Long_CallBack(void *btn)
     if (need_beep)
     {
         run_beep(BEEP_WARN);
+        run_led(LED_WARN);
     }
 }
 
@@ -100,6 +101,21 @@ void run_report()
 void run_printer()
 {
     device_state_t *pdevice = get_device_state();
+    #ifdef START_PRINTER_WHEN_FINISH_RAED
+        if (pdevice->read_ble_finish == true)
+        {
+            if (pdevice->printer_state == PRINTER_STATUS_FINISH ||
+                pdevice->printer_state == PRINTER_STATUS_INIT)
+            {
+                pdevice->read_ble_finish = false;
+                pdevice->printer_state = PRINTER_STATUS_START;
+                ble_report();
+                Serial.printf("report device status : printing start %d\n",get_ble_rx_leftline());
+                run_beep(BEEP_PRINTER_START);
+                run_led(LED_PRINTER_START);
+            }
+        }
+    #else
     // 接收大于100条时，才触发开始打印
     if (get_ble_rx_leftline()> 100)
     {
@@ -110,8 +126,10 @@ void run_printer()
             ble_report();
             Serial.print("report device status : printing start\n");
             run_beep(BEEP_PRINTER_START);
+            run_led(LED_PRINTER_START);
         }
     }
+    #endif
     // 开始打印
     if (pdevice->printer_state == PRINTER_STATUS_START)
     {
