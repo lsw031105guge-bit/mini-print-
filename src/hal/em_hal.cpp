@@ -1,5 +1,8 @@
 #include "em_hal.h"
 #include "em_adc.h"
+#include "em_motor.h"
+#include "em_ble.h"
+#include "utils/em_queue.h"
 
 int freq = 2000;    //设置频率2000kHz
 int channel = 0;    //通道号，取值0 ~ 15
@@ -10,12 +13,85 @@ bool need_report = false;
 
 #define EPISON 1e-7
 
+static uint8_t soc_from_voltage(uint32_t mv)
+{
+    static const uint16_t mv_table[] = {3300, 3550, 3620, 3680, 3730, 3790, 3850, 3920, 4000, 4100, 4200};
+    static const uint8_t soc_table[] = {0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
+    const uint8_t n = (uint8_t)(sizeof(mv_table) / sizeof(mv_table[0]));
+    if (mv <= mv_table[0])
+        return soc_table[0];
+    if (mv >= mv_table[n - 1])
+        return soc_table[n - 1];
+    for (uint8_t i = 1; i < n; i++)
+    {
+        if (mv < mv_table[i])
+        {
+            uint32_t mv0 = mv_table[i - 1];
+            uint32_t mv1 = mv_table[i];
+            uint32_t soc0 = soc_table[i - 1];
+            uint32_t soc1 = soc_table[i];
+            uint32_t num = (mv - mv0) * (soc1 - soc0);
+            uint32_t den = (mv1 - mv0);
+            return (uint8_t)(soc0 + (den ? (num / den) : 0));
+        }
+    }
+    return soc_table[n - 1];
+}
+
+static bool battery_update_idle()
+{
+    device_state_t *d = get_device_state();
+    bool printing = (d->printer_state == PRINTER_STATUS_START) || (d->printer_state == PRINTER_STATUS_WORKING);
+    bool ble_busy = (get_ble_rx_leftline() > 0);
+    if (get_ble_connect())
+    {
+        uint32_t now = millis();
+        uint32_t last = get_ble_last_write_ms();
+        ble_busy = ble_busy || (now >= last && (now - last) < 300);
+    }
+    return !printing && !motor_is_running() && !ble_busy;
+}
+
 void read_battery()
 {
-    get_device_state()->battery = map(get_adc_volts()*2,3300,4200,0,100);
-    if(get_device_state()->battery > 100)
-        get_device_state()->battery = 100;
-    Serial.printf("battery = %d\n",get_device_state()->battery);
+    static bool initialized = false;
+    static float load_mv = 0.0f;
+    static float ocv_mv = 0.0f;
+    static uint8_t soc = 100;
+
+    uint32_t adc_mv = (uint32_t)get_adc_volts();
+    uint32_t battery_mv = adc_mv * 2;
+    if (!initialized)
+    {
+        load_mv = (float)battery_mv;
+        ocv_mv = (float)battery_mv;
+        soc = soc_from_voltage(battery_mv);
+        initialized = true;
+    }
+    else
+    {
+        load_mv = load_mv + 0.30f * ((float)battery_mv - load_mv);
+    }
+
+    bool idle = battery_update_idle();
+    if (idle)
+    {
+        ocv_mv = ocv_mv + 0.12f * (load_mv - ocv_mv);
+        uint8_t target = soc_from_voltage((uint32_t)(ocv_mv + 0.5f));
+        if (target > soc)
+        {
+            uint8_t step = 1;
+            soc = (uint8_t)((target - soc <= step) ? target : (soc + step));
+        }
+        else if (target < soc)
+        {
+            uint8_t step = 2;
+            soc = (uint8_t)((soc - target <= step) ? target : (soc - step));
+        }
+    }
+
+    get_device_state()->battery = soc;
+    Serial.printf("battery = %d\n", get_device_state()->battery);
 }
 
 void read_temperature()

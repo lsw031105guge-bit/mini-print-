@@ -71,6 +71,11 @@ void motor_stop()
         timer_motor.detach();
 }
 
+bool motor_is_running()
+{
+    return timer_motor.active();
+}
+
 void motor_run()
 {
     digitalWrite(PIN_MOTOR_AP, motor_table[motor_pos][0]);

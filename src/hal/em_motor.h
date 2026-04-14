@@ -8,5 +8,6 @@ void motor_start();
 void motor_stop();
 void init_motor();
 void motor_run();
+bool motor_is_running();
 
 #endif

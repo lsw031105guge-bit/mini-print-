@@ -134,8 +134,10 @@ void run_printer()
     if (pdevice->printer_state == PRINTER_STATUS_START)
     {
         // 正常打印
+        pdevice->printer_state = PRINTER_STATUS_WORKING;
         start_printing_by_queuebuf();
         pdevice->printer_state = PRINTER_STATUS_FINISH;
+        ble_report();
     }
 }
 
@@ -173,6 +175,7 @@ void init_task()
 {
     Serial.begin(115200);
     Serial.print("init_task\n");
+    Serial.print("--mini printer V1.0.2--\n");
     init_device_state();
     init_timer();
     init_hal();

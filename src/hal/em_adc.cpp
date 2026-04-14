@@ -23,10 +23,33 @@ void adc_test() {
  * @return int 
  */
 int get_adc_volts(){
-    // int analogValue = analogRead(PIN_BATTERY_ADC);
-    // Serial.printf("ADC analog value = %d volts = %d\n",analogValue,analogValue*2.6/4095.0);
-    int analogVolts = analogReadMilliVolts(PIN_BATTERY_ADC);
-    Serial.printf("ADC millivolts value = %d\n",analogVolts);
+    const uint8_t sample_count = 11;
+    uint16_t samples[sample_count];
+    for (uint8_t i = 0; i < sample_count; i++)
+    {
+        samples[i] = (uint16_t)analogReadMilliVolts(PIN_BATTERY_ADC);
+        delayMicroseconds(200);
+    }
+
+    for (uint8_t i = 1; i < sample_count; i++)
+    {
+        uint16_t key = samples[i];
+        int8_t j = (int8_t)i - 1;
+        while (j >= 0 && samples[j] > key)
+        {
+            samples[j + 1] = samples[j];
+            j--;
+        }
+        samples[j + 1] = key;
+    }
+
+    uint32_t sum = 0;
+    for (uint8_t i = 3; i <= 7; i++)
+    {
+        sum += samples[i];
+    }
+    int analogVolts = (int)(sum / 5);
+    Serial.printf("ADC millivolts value = %d\n", analogVolts);
     return analogVolts;
 }
 

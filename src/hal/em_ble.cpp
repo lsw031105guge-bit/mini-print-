@@ -4,6 +4,7 @@
 BLECharacteristic *pCharacteristic = NULL;
 bool bleConnected = false;
 uint32_t packcount = 0;
+volatile uint32_t last_write_ms = 0;
 
 void clean_blepack_count(){
     packcount = 0;
@@ -15,6 +16,11 @@ uint32_t get_blepack_count(){
 
 bool get_ble_connect(){
     return bleConnected;
+}
+
+uint32_t get_ble_last_write_ms()
+{
+    return last_write_ms;
 }
 
 void ble_report(){
@@ -61,6 +67,7 @@ class bleCharacteristicCallbacks : public BLECharacteristicCallbacks
 
     void onWrite(BLECharacteristic *pCharacteristic)
     { // 客户端写入事件回调函数
+        last_write_ms = millis();
         size_t length = pCharacteristic->getLength();
         uint8_t *pdata = pCharacteristic->getData();
         if(length == 5){

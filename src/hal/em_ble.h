@@ -34,6 +34,8 @@ uint32_t get_blepack_count();
  */
 bool get_ble_connect();
 
+uint32_t get_ble_last_write_ms();
+
 /**
  * @brief 
  * 

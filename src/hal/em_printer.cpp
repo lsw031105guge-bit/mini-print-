@@ -42,6 +42,7 @@ static void init_printing()
 {
     // 开启打印超时监听
     open_printer_timeout_timer();
+    get_device_state()->printer_state = PRINTER_STATUS_WORKING;
     set_stb_idle();
     digitalWrite(PIN_LAT, HIGH);
     // POWER ON
@@ -56,6 +57,7 @@ static void stop_printing()
 {
     // 关闭打印超时监听
     close_printer_timeout_timer();
+    get_device_state()->printer_state = PRINTER_STATUS_FINISH;
     // POWER OFF
     digitalWrite(PIN_VHEN, LOW);
     set_stb_idle();
@@ -269,6 +271,7 @@ void start_printing(uint8_t *data, uint32_t len)
     }
     motor_run_step(40);
     motor_stop();
+    stop_printing();
     Serial.printf("打印完成\n");
 }
 
@@ -308,6 +311,7 @@ void start_printing_by_queuebuf()
     }
     motor_run_step(140);
     motor_stop();
+    stop_printing();
     Serial.printf("打印完成 接收总行数:%d 打印总行数:%d\n",get_blepack_count(),printer_count);
     clean_blepack_count();
 }
@@ -346,6 +350,7 @@ void start_printing_by_onestb(uint8_t stbnum, uint8_t *data, uint32_t len)
     }
     motor_run_step(40);
     motor_stop();
+    stop_printing();
 }
 
 static void setDebugData(uint8_t *print_data)

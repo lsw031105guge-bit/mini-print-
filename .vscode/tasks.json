@@ -5,7 +5,7 @@
       "label": "Build: HTML and binary",
       "dependsOn": [
         "Build: HTML only",
-        "Build: binary only"
+        "PlatformIO: Build"
       ],
       "dependsOrder": "sequence",
       "problemMatcher": [
@@ -14,7 +14,7 @@
     },
     {
       "type": "PlatformIO",
-      "label": "Build: binary only",
+      "label": "PlatformIO: Build",
       "task": "Build",
       "group": {
         "kind": "build",
